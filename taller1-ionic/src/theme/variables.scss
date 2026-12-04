@@ -1,0 +1,25 @@
+:root {
+  /* rojo institucional (cabecera y pie) */
+  --ion-color-primary: #3880ff;
+  --ion-color-primary-rgb: 56, 128, 255;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #3171e0;
+  --ion-color-primary-tint: #4c8dff;
+
+  --ion-color-rojo: #c00000;
+  --ion-color-rojo-rgb: 192, 0, 0;
+  --ion-color-rojo-contrast: #ffffff;
+  --ion-color-rojo-contrast-rgb: 255, 255, 255;
+  --ion-color-rojo-shade: #a90000;
+  --ion-color-rojo-tint: #c61a1a;
+}
+
+.ion-color-rojo {
+  --ion-color-base: var(--ion-color-rojo);
+  --ion-color-base-rgb: var(--ion-color-rojo-rgb);
+  --ion-color-contrast: var(--ion-color-rojo-contrast);
+  --ion-color-contrast-rgb: var(--ion-color-rojo-contrast-rgb);
+  --ion-color-shade: var(--ion-color-rojo-shade);
+  --ion-color-tint: var(--ion-color-rojo-tint);
+}

@@ -1,0 +1,33 @@
+<ion-header>
+  <ion-toolbar color="rojo">
+    <ion-title>Ingreso al Sistema..</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <!-- Logo centrado -->
+  <div class="logo-box">
+    <img src="assets/logo.png" alt="Taller I" />
+  </div>
+
+  <ion-item>
+    <ion-input label="Login" labelPlacement="floating" [(ngModel)]="login" autocomplete="username"></ion-input>
+  </ion-item>
+  <ion-item>
+    <ion-input label="Password" labelPlacement="floating" type="password" [(ngModel)]="password" autocomplete="current-password"></ion-input>
+  </ion-item>
+
+  <div class="acciones">
+    <ion-button expand="block" color="primary" (click)="ingresar()" [disabled]="cargando">INGRESAR</ion-button>
+
+    <ion-button fill="outline" size="default" (click)="ir('aula')">AULA</ion-button>
+    <ion-button fill="outline" size="default" (click)="ir('docentes')">DOCENTES</ion-button>
+    <ion-button fill="outline" size="default" (click)="ir('estudiantes')">ESTUDIANTES</ion-button>
+  </div>
+</ion-content>
+
+<ion-footer>
+  <ion-toolbar color="rojo" class="pie">
+    Developed by Octavio Aguilar - Taller1 Business.
+  </ion-toolbar>
+</ion-footer>

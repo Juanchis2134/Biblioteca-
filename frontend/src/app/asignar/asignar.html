@@ -1,0 +1,51 @@
+<fieldset class="border rounded p-3 bg-light">
+  <legend class="float-none w-auto fs-6 px-2">{{ cfg.titulo }}:</legend>
+  @if (errorMsg()) { <div class="alert alert-danger py-2">{{ errorMsg() }}</div> }
+
+  <div class="row g-3">
+    <!-- lista izquierda: radio -->
+    <div class="col-12 col-lg-6">
+      <h5 class="text-center">{{ cfg.tituloIzq }}</h5>
+      <label class="form-label small mb-0">Filtro:</label>
+      <input #fi class="form-control form-control-sm mb-2" style="max-width:220px" (keyup.enter)="filtrarIzq(fi.value)">
+      <div class="table-responsive">
+        <table class="table table-sm table-bordered align-middle bg-white">
+          <thead class="table-light"><tr><th style="width:40px" class="text-center">#</th><th>{{ cfg.colIzq }}</th></tr></thead>
+          <tbody>
+            @for (i of izqVisible(); track i.id) {
+              <tr><td class="text-center"><input type="radio" name="izqSel" [checked]="seleccionado()?.id === i.id" (change)="seleccionar(i)"></td><td>{{ i.nombre }}</td></tr>
+            } @empty { <tr><td colspan="2" class="text-muted text-center">Sin registros</td></tr> }
+          </tbody>
+        </table>
+      </div>
+      <app-paginador [total]="izqFiltrada().length" [porPagina]="porPagina" [(pagina)]="paginaIzq" />
+    </div>
+
+    <!-- lista derecha: checks -->
+    <div class="col-12 col-lg-6">
+      <h5 class="text-center">{{ cfg.tituloDer }}</h5>
+      <div class="d-flex flex-wrap justify-content-between align-items-end mb-2">
+        <div><label class="form-label small mb-0">Filtro:</label>
+          <input #fd class="form-control form-control-sm" style="max-width:220px" (keyup.enter)="filtrarDer(fd.value)"></div>
+        <div>
+          <div class="form-check"><input class="form-check-input" type="radio" name="modoAs" id="aT" [checked]="modo()==='T'" (change)="cambiarModo('T')"><label class="form-check-label" for="aT">Todos</label></div>
+          <div class="form-check"><input class="form-check-input" type="radio" name="modoAs" id="aS" [checked]="modo()==='S'" (change)="cambiarModo('S')"><label class="form-check-label" for="aS">SI asignados</label></div>
+          <div class="form-check"><input class="form-check-input" type="radio" name="modoAs" id="aN" [checked]="modo()==='N'" (change)="cambiarModo('N')"><label class="form-check-label" for="aN">NO Asignados</label></div>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm table-bordered align-middle bg-white">
+          <thead class="table-light"><tr><th style="width:40px" class="text-center">#</th><th>{{ cfg.colDer }}</th></tr></thead>
+          <tbody>
+            @for (d of derVisible(); track d.id) {
+              <tr><td class="text-center">
+                <input type="checkbox" class="form-check-input" [disabled]="!seleccionado()" [checked]="asignados().includes(d.id)" (change)="marcar(d, $event)">
+              </td><td>{{ d.nombre }}</td></tr>
+            } @empty { <tr><td colspan="2" class="text-muted text-center">{{ seleccionado() ? 'Sin registros' : 'Seleccione un elemento de la lista izquierda' }}</td></tr> }
+          </tbody>
+        </table>
+      </div>
+      <app-paginador [total]="derFiltrada().length" [porPagina]="porPagina" [(pagina)]="paginaDer" />
+    </div>
+  </div>
+</fieldset>

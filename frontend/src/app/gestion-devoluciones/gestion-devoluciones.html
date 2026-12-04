@@ -1,0 +1,57 @@
+<fieldset class="border rounded p-3 bg-light">
+  <legend class="float-none w-auto fs-6 px-2">Gestión Devoluciones:</legend>
+  @if (errorMsg()) { <div class="alert alert-danger py-2">{{ errorMsg() }}</div> }
+  @if (okMsg()) { <div class="alert alert-success py-2">{{ okMsg() }}</div> }
+
+  <div class="row g-2 align-items-end mb-2">
+    <div class="col-6 col-md-2"><label class="form-label small mb-0">Fecha Inicio:</label>
+      <input type="date" class="form-control form-control-sm" (change)="filtrar('d', $any($event.target).value)"></div>
+    <div class="col-6 col-md-2"><label class="form-label small mb-0">Fecha Fin:</label>
+      <input type="date" class="form-control form-control-sm" (change)="filtrar('h', $any($event.target).value)"></div>
+    <div class="col-12 col-md-3"><label class="form-label small mb-0">Estudiante:</label>
+      <input class="form-control form-control-sm" placeholder="Nombre y apellido" (input)="filtrar('n', $any($event.target).value)"></div>
+    <div class="col-6 col-md-2"><label class="form-label small mb-0">Nro. Inventario:</label>
+      <input class="form-control form-control-sm" (input)="filtrar('i', $any($event.target).value)"></div>
+    <div class="col-6 col-md-3">
+      <div class="form-check form-check-inline">
+        <input class="form-check-input" type="radio" name="modoDev" id="mD" [checked]="modo()==='D'" (change)="cambiarModo('D')"><label class="form-check-label" for="mD">Devueltos</label></div>
+      <div class="form-check form-check-inline">
+        <input class="form-check-input" type="radio" name="modoDev" id="mP" [checked]="modo()==='P'" (change)="cambiarModo('P')"><label class="form-check-label" for="mP">Prestados</label></div>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-sm table-bordered align-middle text-center bg-white">
+      <thead class="table-light"><tr><th style="width:40px">#</th><th>CodPres.</th><th>Fecha</th><th class="text-start">Estudiante</th>
+        <th>F. Inicio</th><th>F. Fin</th><th>Tipo Pres.</th><th>Estado</th></tr></thead>
+      <tbody>
+        @for (p of visibles(); track p.codp) {
+          <tr>
+            <td><input type="radio" name="devSel" [checked]="seleccionado()?.codp === p.codp" (change)="seleccionar(p)"></td>
+            <td>{{ p.codp }}</td><td>{{ p.fecha }}</td><td class="text-start">{{ p.estudiante }}</td>
+            <td>{{ p.fini }}</td><td>{{ p.ffin }}</td><td>{{ p.tipopres === 1 ? 'Domicilio' : 'En Sala' }}</td>
+            <td><i class="bi bi-hand-thumbs-up-fill text-success fs-5"></i></td>
+          </tr>
+        } @empty { <tr><td colspan="8" class="text-muted">Sin registros</td></tr> }
+      </tbody>
+    </table>
+  </div>
+  <app-paginador [total]="filtrados().length" [porPagina]="porPagina" [(pagina)]="pagina" />
+
+  <h6 class="fw-bold mt-3">DETALLE DE PRESTAMO:</h6>
+  <div class="table-responsive" style="max-width:640px">
+    <table class="table table-sm table-bordered align-middle text-center bg-white">
+      <thead class="table-light"><tr><th>Cod.Inv.</th><th class="text-start">Título Ejemplar</th><th>Estado</th></tr></thead>
+      <tbody>
+        @for (d of detalle(); track d.codinv) {
+          <tr><td>{{ d.codinv }}</td><td class="text-start">{{ d.titulo }}</td>
+            <td>
+              @if (d.estado === 1) { <input type="checkbox" class="form-check-input" title="Marcar como devuelto" (change)="marcar(d.codinv, $event)"> }
+              @else { <input type="checkbox" class="form-check-input" checked disabled title="Ya devuelto"> }
+            </td></tr>
+        } @empty { <tr><td colspan="3" class="text-muted">Seleccione un préstamo</td></tr> }
+      </tbody>
+    </table>
+  </div>
+  <div class="text-center"><button class="btn btn-primary" (click)="guardar()">Guardar Devolución</button></div>
+</fieldset>

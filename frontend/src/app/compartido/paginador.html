@@ -1,0 +1,15 @@
+<nav class="d-flex justify-content-center">
+  <ul class="pagination pagination-sm mb-0">
+    <li class="page-item" [class.disabled]="pagina() === 1">
+      <a class="page-link" role="button" (click)="ir(pagina() - 1)">&laquo;</a>
+    </li>
+    @for (n of numeros(); track n) {
+      <li class="page-item" [class.active]="n === pagina()">
+        <a class="page-link" role="button" (click)="ir(n)">{{ n }}</a>
+      </li>
+    }
+    <li class="page-item" [class.disabled]="pagina() === paginas()">
+      <a class="page-link" role="button" (click)="ir(pagina() + 1)">&raquo;</a>
+    </li>
+  </ul>
+</nav>

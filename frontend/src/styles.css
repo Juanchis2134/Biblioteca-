@@ -1,0 +1,6 @@
+/* You can add global styles to this file, and also import other style files */
+@media print {
+  body * { visibility: hidden; }
+  .area-imprimir, .area-imprimir * { visibility: visible; }
+  .area-imprimir { position: fixed; left: 0; top: 0; width: 100%; }
+}

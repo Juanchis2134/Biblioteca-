@@ -1,0 +1,122 @@
+<fieldset class="border rounded p-3 bg-light">
+  <legend class="float-none w-auto fs-6 px-2">Gestión Ejemplares:</legend>
+
+  @if (errorMsg()) { <div class="alert alert-danger py-2">{{ errorMsg() }}</div> }
+
+  <!-- textos -->
+  <div class="row g-2 align-items-end mb-2">
+    <div class="col-12 col-md-2">
+      <label class="form-label small mb-0">Filtro:</label>
+      <input #f class="form-control form-control-sm" placeholder="Título o autor" (keyup.enter)="aplicarFiltro(f.value)" />
+    </div>
+    <div class="col-6 col-md-2">
+      <label class="form-label small mb-0">Editorial:</label>
+      <select class="form-select form-select-sm" (change)="elegir('e', $any($event.target).value)">
+        <option value="">Editoriales..</option>
+        @for (e of editoriales(); track e.id) { <option [value]="e.id">{{ e.nombre }}</option> }
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <label class="form-label small mb-0">Áreas:</label>
+      <select class="form-select form-select-sm" (change)="elegir('a', $any($event.target).value)">
+        <option value="">Áreas ..</option>
+        @for (a of areas(); track a.id) { <option [value]="a.id">{{ a.nombre }}</option> }
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <label class="form-label small mb-0">Tipos:</label>
+      <select class="form-select form-select-sm" (change)="elegir('t', $any($event.target).value)">
+        <option value="">Tipos ..</option>
+        @for (t of tipos(); track t.id) { <option [value]="t.id">{{ t.nombre }}</option> }
+      </select>
+    </div>
+    <div class="col-12 col-md-4">
+      <div class="form-check form-check-inline">
+        <input class="form-check-input" type="radio" name="estTE" id="eA" [checked]="estadoTexto()==='1'" (change)="cambiarEstadoTexto('1')"><label class="form-check-label" for="eA">Activos</label></div>
+      <div class="form-check form-check-inline">
+        <input class="form-check-input" type="radio" name="estTE" id="eB" [checked]="estadoTexto()==='0'" (change)="cambiarEstadoTexto('0')"><label class="form-check-label" for="eB">Bajas</label></div>
+      <div class="form-check form-check-inline">
+        <input class="form-check-input" type="radio" name="estTE" id="eT" [checked]="estadoTexto()==='T'" (change)="cambiarEstadoTexto('T')"><label class="form-check-label" for="eT">Todos</label></div>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-sm table-bordered align-middle text-center bg-white">
+      <thead class="table-light"><tr><th style="width:40px">#</th><th class="text-start">Título</th><th>Área</th><th>Editorial</th><th>Tipos</th><th>Estado</th></tr></thead>
+      <tbody>
+        @for (t of visiblesT(); track t.codt) {
+          <tr>
+            <td><input type="radio" name="textoSel" [checked]="seleccionado()?.codt === t.codt" (change)="seleccionar(t)"></td>
+            <td class="text-start">{{ t.titulo }}</td><td>{{ t.area }}</td><td>{{ t.editorial }}</td><td>{{ t.tipo }}</td>
+            <td>@if (t.estado === 1) { <i class="bi bi-hand-thumbs-up-fill text-success"></i> } @else { <i class="bi bi-hand-thumbs-down-fill text-danger"></i> }</td>
+          </tr>
+        } @empty { <tr><td colspan="6" class="text-muted">Sin registros</td></tr> }
+      </tbody>
+    </table>
+  </div>
+  <app-paginador [total]="filtradas().length" [porPagina]="porPaginaT" [(pagina)]="paginaT" />
+
+  <!-- detalle de ejemplares -->
+  <h6 class="text-center fw-bold mt-3">.:: DETALLE DE EJEMPLARES ::.
+    @if (seleccionado(); as s) { <span class="fw-normal small d-block">{{ s.titulo }}</span> }</h6>
+
+  <div class="d-flex justify-content-between align-items-center mb-1">
+    <div>
+      <div class="form-check form-check-inline">
+        <input class="form-check-input" type="radio" name="estEj" id="jA" [checked]="estadoEj()==='1'" (change)="cambiarEstadoEj('1')"><label class="form-check-label" for="jA">Activos</label></div>
+      <div class="form-check form-check-inline">
+        <input class="form-check-input" type="radio" name="estEj" id="jB" [checked]="estadoEj()==='0'" (change)="cambiarEstadoEj('0')"><label class="form-check-label" for="jB">Bajas</label></div>
+    </div>
+    <button class="btn btn-link p-0" title="Adicionar nuevo ejemplar" (click)="abrirNuevo()"><i class="bi bi-plus-square-fill text-success fs-2"></i></button>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-sm table-bordered align-middle text-center bg-white">
+      <thead class="table-light"><tr><th>CodInv.</th><th>Disponible</th><th>Estado</th><th>M</th><th>B</th><th>H</th></tr></thead>
+      <tbody>
+        @for (e of visiblesE(); track e.codinv) {
+          <tr>
+            <td>{{ e.codinv }}</td>
+            <td>{{ e.disponible === 1 ? 'Libre' : 'Ocupado' }}</td>
+            <td>@if (e.estado === 1) { <i class="bi bi-hand-thumbs-up-fill text-success fs-5"></i> } @else { <i class="bi bi-hand-thumbs-down-fill text-danger fs-5"></i> }</td>
+            <td><button class="btn btn-sm" title="Modificar" (click)="abrirEditar(e)"><i class="bi bi-pencil-square fs-5"></i></button></td>
+            <td>@if (e.estado === 1) { <button class="btn btn-sm" title="Eliminar" (click)="eliminar(e)"><i class="bi bi-trash3-fill text-danger fs-5"></i></button> }</td>
+            <td>@if (e.estado === 0) { <button class="btn btn-sm" title="Habilitar" (click)="habilitar(e)"><i class="bi bi-arrow-clockwise text-primary fs-5"></i></button> }</td>
+          </tr>
+        } @empty { <tr><td colspan="6" class="text-muted">{{ seleccionado() ? 'Sin ejemplares' : 'Seleccione un texto' }}</td></tr> }
+      </tbody>
+    </table>
+  </div>
+  <app-paginador [total]="ejFiltrados().length" [porPagina]="porPaginaE" [(pagina)]="paginaE" />
+</fieldset>
+
+<!-- B-11.1 Adicionar / B-11.2 Modificar -->
+<div class="modal fade" id="ejemplarModal" tabindex="-1" data-bs-backdrop="static" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">{{ anterior() === null ? 'Adicionar Nuevo Ejemplar..' : 'Modificar Datos del Ejemplar ..' }}</h5></div>
+      <form (ngSubmit)="guardar()">
+        <div class="modal-body">
+          @if (errorModal()) { <div class="alert alert-danger py-1">{{ errorModal() }}</div> }
+          @if (anterior() !== null) {
+            <div class="row mb-2"><label class="col-5 col-form-label">Dato Anterior:</label>
+              <div class="col-7"><input class="form-control form-control-sm" disabled [value]="anterior()"></div></div>
+          }
+          <div class="row"><label class="col-5 col-form-label">{{ anterior() === null ? 'Nro. Inventario:' : 'Nro. Inventario Nuevo:' }}</label>
+            <div class="col-7"><input type="number" min="1" class="form-control form-control-sm" [formControl]="inv"
+              [class.is-invalid]="inv.touched && inv.invalid"></div></div>
+          @if (anterior() === null) {
+            <div class="row mt-2"><label class="col-5 col-form-label">Cantidad de copias:</label>
+              <div class="col-7"><input type="number" min="1" max="500" class="form-control form-control-sm" [formControl]="cant"
+                [class.is-invalid]="cant.touched && cant.invalid">
+                <div class="form-text">Se crean números consecutivos desde el inicial.</div></div></div>
+          }
+        </div>
+        <div class="modal-footer justify-content-center">
+          <button type="submit" class="btn btn-primary">{{ anterior() === null ? 'Guardar' : 'Modificar' }}</button>
+          <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

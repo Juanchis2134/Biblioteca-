@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.angular/
+target/
+uploads/
+.settings/
+.classpath
+.project
+.idea/
+.vscode/
+*.log
+android/build/
+android/.gradle/
+android/app/build/
+android/local.properties

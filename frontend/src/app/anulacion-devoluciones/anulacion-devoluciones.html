@@ -1,0 +1,49 @@
+<fieldset class="border rounded p-3 bg-light">
+  <legend class="float-none w-auto fs-6 px-2">Anular Devoluciones:</legend>
+  @if (errorMsg()) { <div class="alert alert-danger py-2">{{ errorMsg() }}</div> }
+
+  <div class="row g-2 align-items-end mb-2">
+    <div class="col-6 col-md-2"><label class="form-label small mb-0">Fecha Inicio:</label>
+      <input type="date" class="form-control form-control-sm" (change)="filtrar('d', $any($event.target).value)"></div>
+    <div class="col-6 col-md-2"><label class="form-label small mb-0">Fecha Fin:</label>
+      <input type="date" class="form-control form-control-sm" (change)="filtrar('h', $any($event.target).value)"></div>
+    <div class="col-12 col-md-4"><label class="form-label small mb-0">Estudiante:</label>
+      <input class="form-control form-control-sm" placeholder="Nombre y apellido" (input)="filtrar('n', $any($event.target).value)"></div>
+    <div class="col-12 col-md-4">
+      <div class="form-check form-check-inline">
+        <input class="form-check-input" type="radio" name="estDv" id="vA" [checked]="estado()==='1'" (change)="cambiarEstado('1')"><label class="form-check-label" for="vA">Activos</label></div>
+      <div class="form-check form-check-inline">
+        <input class="form-check-input" type="radio" name="estDv" id="vB" [checked]="estado()==='0'" (change)="cambiarEstado('0')"><label class="form-check-label" for="vB">Bajas</label></div>
+      <div class="form-check form-check-inline">
+        <input class="form-check-input" type="radio" name="estDv" id="vT" [checked]="estado()==='T'" (change)="cambiarEstado('T')"><label class="form-check-label" for="vT">Todos</label></div>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-sm table-bordered align-middle text-center bg-white">
+      <thead class="table-light"><tr><th style="width:40px">#</th><th>Cod.Dev.</th><th>Fecha</th><th class="text-start">Estudiante</th><th>Estado</th><th>B</th></tr></thead>
+      <tbody>
+        @for (d of visibles(); track d.codd) {
+          <tr>
+            <td><input type="radio" name="dvSel" [checked]="seleccionada()?.codd === d.codd" (change)="seleccionar(d)"></td>
+            <td>{{ d.codd }}</td><td>{{ d.fecha }}</td><td class="text-start">{{ d.estudiante }}</td>
+            <td>@if (d.estado === 1) { <i class="bi bi-hand-thumbs-up-fill text-success fs-5"></i> } @else { <i class="bi bi-hand-thumbs-down-fill text-danger fs-5"></i> }</td>
+            <td>@if (d.estado === 1) { <button class="btn btn-sm" title="Anular devolución" (click)="anular(d)"><i class="bi bi-x-circle-fill text-danger fs-5"></i></button> }</td>
+          </tr>
+        } @empty { <tr><td colspan="6" class="text-muted">Sin registros</td></tr> }
+      </tbody>
+    </table>
+  </div>
+  <app-paginador [total]="filtradas().length" [porPagina]="porPagina" [(pagina)]="pagina" />
+
+  <h6 class="fw-bold mt-3">DETALLE DE DEVOLUCIONES:</h6>
+  <div class="table-responsive" style="max-width:520px">
+    <table class="table table-sm table-bordered bg-white">
+      <thead class="table-light"><tr><th class="text-center">Título Ejemplar</th></tr></thead>
+      <tbody>
+        @for (t of detalle(); track $index) { <tr><td>{{ t }}</td></tr> }
+        @empty { <tr><td class="text-muted text-center">Seleccione una devolución</td></tr> }
+      </tbody>
+    </table>
+  </div>
+</fieldset>

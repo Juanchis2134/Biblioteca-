@@ -1,0 +1,11 @@
+@if (svc.visible()) {
+  <div class="confirm-fondo">
+    <div class="confirm-caja">
+      <p class="fw-bold text-center mb-4">{{ svc.mensaje() }}</p>
+      <div class="d-flex justify-content-center gap-4">
+        <button type="button" class="btn btn-primary px-4" (click)="svc.responder(true)">Aceptar</button>
+        <button type="button" class="btn btn-primary px-4" (click)="svc.responder(false)">Cancelar</button>
+      </div>
+    </div>
+  </div>
+}

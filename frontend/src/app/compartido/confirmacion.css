@@ -1,0 +1,4 @@
+.confirm-fondo { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 2000;
+  display: flex; align-items: center; justify-content: center; }
+.confirm-caja { background: #ececec; border: 2px solid #555; border-radius: 18px;
+  padding: 28px 36px; min-width: 320px; max-width: 90vw; }

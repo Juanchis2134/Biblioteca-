@@ -1,0 +1,60 @@
+@if (!visto()) {
+  <!-- B-20 -->
+  <fieldset class="border rounded p-3 mb-3 mx-auto" style="max-width:520px">
+    <legend class="float-none w-auto fs-6 px-2">Buscar Ejemplares por :</legend>
+    <label class="form-label small mb-0">Título:</label>
+    <input class="form-control form-control-sm mb-2" [(ngModel)]="titulo" (keyup.enter)="buscar()" name="titulo">
+    <label class="form-label small mb-0">Autor:</label>
+    <input class="form-control form-control-sm mb-2" [(ngModel)]="autor" (keyup.enter)="buscar()" name="autor">
+    <label class="form-label small mb-0">Areas:</label>
+    <select class="form-select form-select-sm mb-2" [(ngModel)]="coda" (change)="buscar()" name="coda">
+      <option value="">Seleccionar una Área ..</option>
+      @for (a of filtros().areas; track a.id) { <option [value]="a.id">{{ a.nombre }}</option> }
+    </select>
+    <label class="form-label small mb-0">Editoriales:</label>
+    <select class="form-select form-select-sm mb-2" [(ngModel)]="code" (change)="buscar()" name="code">
+      <option value="">Seleccionar una Editorial ..</option>
+      @for (e of filtros().editoriales; track e.id) { <option [value]="e.id">{{ e.nombre }}</option> }
+    </select>
+    <label class="form-label small mb-0">Tipos:</label>
+    <select class="form-select form-select-sm mb-2" [(ngModel)]="codtipo" (change)="buscar()" name="codtipo">
+      <option value="">Seleccionar un Tipo ..</option>
+      @for (t of filtros().tipos; track t.id) { <option [value]="t.id">{{ t.nombre }}</option> }
+    </select>
+    <div class="text-center"><button class="btn btn-primary btn-sm" (click)="buscar()">Buscar</button></div>
+  </fieldset>
+
+  <fieldset class="border rounded p-3 bg-light">
+    <legend class="float-none w-auto fs-6 px-2">Resultados de Busqueda:</legend>
+    @if (errorMsg()) { <div class="alert alert-danger py-2">{{ errorMsg() }}</div> }
+    <div class="small mb-2">Cantidades encontradas: <strong>{{ resultados().length }}</strong></div>
+    <table class="table table-sm table-bordered bg-white">
+      <thead class="table-light"><tr><th style="width:50px" class="text-center">#</th><th class="text-center">EJEMPLARES ENCONTRADOS</th></tr></thead>
+      <tbody>
+        @for (t of visibles(); track t.codt; let i = $index) {
+          <tr>
+            <td class="text-center fw-bold fs-5">{{ (pagina() - 1) * porPagina + i + 1 }}</td>
+            <td>
+              <a href="javascript:void(0)" class="fw-bold" (click)="ver(t)">{{ t.titulo }}</a><br>
+              <span class="small">{{ autores(t) }} , {{ t.editorial }}, {{ t.fechapub ?? '—' }}, {{ t.area }}, {{ t.tipo }}</span>
+            </td>
+          </tr>
+        } @empty { <tr><td colspan="2" class="text-muted text-center">No se encontraron ejemplares</td></tr> }
+      </tbody>
+    </table>
+    <app-paginador [total]="resultados().length" [porPagina]="porPagina" [(pagina)]="pagina" />
+  </fieldset>
+} @else {
+  <!-- B-20.1 -->
+  @if (visto(); as t) {
+    <fieldset class="border rounded p-3 bg-light">
+      <legend class="float-none w-auto fs-6 px-2">Vista Ejemplar:</legend>
+      <div class="mb-2">
+        <a href="javascript:void(0)" class="fw-bold" (click)="volver()">{{ t.titulo }}</a><br>
+        <span class="small">{{ autores(t) }} , {{ t.editorial }}, {{ t.fechapub ?? '—' }}, {{ t.area }}, {{ t.tipo }}</span>
+      </div>
+      <iframe class="w-100 border bg-white" style="height:70vh" [src]="urlVista()" title="Vista del ejemplar"></iframe>
+      <div class="text-center mt-2"><button class="btn btn-primary btn-sm" (click)="volver()">Volver a resultados</button></div>
+    </fieldset>
+  }
+}
